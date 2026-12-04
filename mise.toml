@@ -1,0 +1,49 @@
+[tools]
+swiftlint = "0.65.1"
+hk = "2.11.0"
+"aqua:jdx/jactionlint" = "2.6.0"
+zizmor = "1.31.1"
+
+[hooks]
+postinstall = "hk install --mise"
+
+[tasks.lint]
+run = "swiftlint lint --strict"
+
+[tasks.test]
+run = "swift test -Xswiftc -warnings-as-errors"
+
+[tasks.check-notarization]
+run = "python3 scripts/test-notarization.py"
+
+[tasks.build]
+run = "./scripts/build-app.sh"
+
+[tasks.lint-workflows]
+run = """
+jactionlint --profile default .github/workflows/*.yml
+zizmor --no-online-audits .github/workflows
+"""
+
+[tasks.conventions]
+run = '''
+for f in CLAUDE.md GEMINI.md .cursorrules .windsurfrules .clinerules CONTEXT.md .mise.toml; do
+  if [ -e "$f" ]; then echo "forbidden/legacy file: $f"; exit 1; fi
+done
+# Cap comment density at 5%, or at the existing ratio where it already exceeds 5%.
+git grep -h -I -E '[^[:space:]]' -- \
+  'Sources/*.swift' 'Package.swift' 'site/*.js' |
+  awk -v cap_comments=5 -v cap_lines=100 '
+    /^[[:space:]]*(\/\/|\/\*|\*)/ && !/^[[:space:]]*\/\/(go:|nolint)/ { comments++ }
+    END {
+      if (comments * cap_lines > NR * cap_comments) {
+        printf "comment budget exceeded: %.3f%% > %.3f%% (%d comment lines in %d non-blank lines)\n",
+          100 * comments / NR, 100 * cap_comments / cap_lines, comments, NR
+        exit 1
+      }
+    }
+  '
+'''
+
+[tasks.gate]
+run = ["mise run lint ::: test ::: check-notarization ::: lint-workflows ::: conventions", "mise run build"]
