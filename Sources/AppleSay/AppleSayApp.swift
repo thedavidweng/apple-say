@@ -8,24 +8,28 @@ extension UTType {
 
 @main
 struct AppleSayApp: App {
+    @State private var updater = AppUpdater()
+
     var body: some Scene {
         WindowGroup {
             DocumentView()
         }
         .defaultSize(width: 960, height: 660)
         .commands {
-            ApplicationCommands()
+            ApplicationCommands(updater: updater)
             FileCommands()
             SpeechCommands()
         }
 
         Settings {
             LanguageSettingsView()
+                .environment(updater)
         }
     }
 }
 
 struct ApplicationCommands: Commands {
+    let updater: AppUpdater
     @AppStorage(AppLanguagePreference.defaultsKey) private var languagePreference = AppLanguagePreference.system.rawValue
 
     private var strings: AppStrings { AppStrings(preferenceRawValue: languagePreference) }
@@ -35,6 +39,12 @@ struct ApplicationCommands: Commands {
             Button(strings.text("About Apple Say", "关于 Apple Say")) {
                 NSApp.orderFrontStandardAboutPanel(nil)
             }
+        }
+        CommandGroup(after: .appInfo) {
+            Button(strings.text("Check for Apple Say Updates…", "检查 Apple Say 更新…")) {
+                updater.checkForUpdates()
+            }
+            .disabled(!updater.canCheckForUpdates)
         }
     }
 }

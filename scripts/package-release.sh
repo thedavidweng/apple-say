@@ -4,6 +4,7 @@ set -euo pipefail
 : "${APPLE_SIGNING_IDENTITY:?release signing identity required}"
 : "${APPLE_SIGNING_KEYCHAIN:?}" "${APPLE_TEAM_ID:?}"
 : "${APPLE_API_KEY_PATH:?}" "${APPLE_API_KEY_ID:?}" "${APPLE_API_ISSUER:?}"
+: "${SPARKLE_PRIVATE_KEY:?}"
 
 project_root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$project_root"
@@ -42,6 +43,21 @@ ln -s Apple-Say.dmg Apple-Say-macOS.dmg
 ln -s Apple-Say.zip Apple-Say-macOS.zip
 
 "$project_root/scripts/sign-and-notarize.sh" "$dist_dir/Apple-Say.dmg"
+
+echo "==> Generating appcast.xml..."
+appcast_dir="$project_root/build/appcast"
+rm -rf "$appcast_dir"; mkdir -p "$appcast_dir"
+cp "$dist_dir/Apple-Say.zip" "$appcast_dir/"
+version="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$application/Contents/Info.plist")"
+escaped_version="${version//./\\.}"
+awk "/^## \\[${escaped_version}\\]/{found=1; next} /^## \\[/{if(found) exit} found{print}" \
+  "$project_root/CHANGELOG.md" > "$appcast_dir/Apple-Say.md"
+grep -q '[^[:space:]]' "$appcast_dir/Apple-Say.md" || { echo "error: no CHANGELOG section" >&2; exit 1; }
+printf '%s' "$SPARKLE_PRIVATE_KEY" | "$project_root/.build/artifacts/sparkle/Sparkle/bin/generate_appcast" \
+  --ed-key-file - \
+  --download-url-prefix "https://github.com/thedavidweng/apple-say/releases/download/v$version/" \
+  --embed-release-notes -o "$dist_dir/appcast.xml" "$appcast_dir"
+rm -rf "$appcast_dir"
 
 echo "==> Generating SHA-256 checksums..."
 if command -v shasum >/dev/null 2>&1; then

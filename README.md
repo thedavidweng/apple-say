@@ -45,11 +45,7 @@
 brew install --cask thedavidweng/tap/apple-say
 ```
 
-Upgrade:
-
-```bash
-brew upgrade --cask apple-say
-```
+Apple Say updates itself (App menu › Check for Apple Say Updates…); `brew upgrade --cask apple-say` also works.
 
 ### Direct Download
 

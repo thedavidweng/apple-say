@@ -45,11 +45,7 @@
 brew install --cask thedavidweng/tap/apple-say
 ```
 
-后续更新：
-
-```bash
-brew upgrade --cask apple-say
-```
+Apple Say 会自动更新（App 菜单 › 检查 Apple Say 更新…）；也可以运行 `brew upgrade --cask apple-say`。
 
 ### 手动下载
 

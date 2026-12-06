@@ -68,11 +68,20 @@ struct AppStrings {
 
 struct LanguageSettingsView: View {
     @AppStorage(AppLanguagePreference.defaultsKey) private var preferenceRawValue = AppLanguagePreference.system.rawValue
+    @Environment(AppUpdater.self) private var updater: AppUpdater?
 
     private var strings: AppStrings { AppStrings(preferenceRawValue: preferenceRawValue) }
 
     var body: some View {
         Form {
+            if let updater {
+                Toggle(
+                    strings.text("Automatically check for updates", "自动检查更新"),
+                    isOn: Binding(
+                        get: { updater.automaticallyChecksForUpdates },
+                        set: { updater.automaticallyChecksForUpdates = $0 }
+                    ))
+            }
             Picker(strings.text("Interface Language", "界面语言"), selection: $preferenceRawValue) {
                 Text(strings.text("System Default", "跟随系统")).tag(AppLanguagePreference.system.rawValue)
                 Text("English").tag(AppLanguagePreference.english.rawValue)

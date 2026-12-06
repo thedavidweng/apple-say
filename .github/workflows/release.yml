@@ -80,6 +80,8 @@ jobs:
 
       - name: Package release artifacts
         run: ./scripts/package-release.sh
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
 
       - name: Determine tag name
         id: vars
@@ -100,6 +102,7 @@ jobs:
           files: |
             dist/Apple-Say.dmg
             dist/Apple-Say.zip
+            dist/appcast.xml
             dist/checksums.txt
           generate_release_notes: true
         env:

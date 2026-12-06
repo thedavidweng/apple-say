@@ -15,6 +15,14 @@ sign_args=(--force --timestamp --sign "$APPLE_SIGNING_IDENTITY" --keychain "$APP
 if [[ "$artifact" == *.app ]]; then
   sign_args+=(--options runtime)
 fi
+if [[ "$artifact" == *.app ]]; then
+  sparkle="$artifact/Contents/Frameworks/Sparkle.framework"
+  if [[ -d "$sparkle" ]]; then
+    for component in "$sparkle/Versions/B/Autoupdate" "$sparkle/Versions/B/Updater.app" "$sparkle"; do
+      codesign "${sign_args[@]}" "$component"
+    done
+  fi
+fi
 codesign "${sign_args[@]}" "$artifact"
 codesign --verify --deep --strict --verbose=2 "$artifact"
 codesign --display --verbose=4 "$artifact" 2>&1 | grep -Fx "TeamIdentifier=$APPLE_TEAM_ID"

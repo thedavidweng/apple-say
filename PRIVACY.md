@@ -16,5 +16,12 @@ speak. When native Personal Voice file output is unavailable, Apple Say may capt
 audio from that selected speech process to create the requested export. It does not
 record the microphone or unrelated system audio.
 
+## Update checks
+
+Once a day, and when you choose App menu › Check for Apple Say Updates…, Apple Say
+downloads `appcast.xml` from this repository's GitHub Releases page to see whether a
+newer version exists. The request carries no personal data; GitHub's own log policy
+applies to the connection.
+
 For privacy questions or support, open an issue at
 <https://github.com/thedavidweng/apple-say/issues>.

@@ -10,6 +10,11 @@ rm -rf "$application"
 mkdir -p "$application/Contents/MacOS" "$application/Contents/Resources"
 cp "$binary_directory/AppleSay" "$application/Contents/MacOS/AppleSay"
 strip -x "$application/Contents/MacOS/AppleSay"
+mkdir -p "$application/Contents/Frameworks"
+ditto "$binary_directory/Sparkle.framework" "$application/Contents/Frameworks/Sparkle.framework"
+# Sparkle's XPC services exist for sandboxed apps only.
+rm -rf "$application/Contents/Frameworks/Sparkle.framework/XPCServices" \
+  "$application/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices"
 cp "$project_root/Resources/Info.plist" "$application/Contents/Info.plist"
 xcrun actool \
     --compile "$application/Contents/Resources" \
