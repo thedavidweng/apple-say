@@ -14,7 +14,7 @@
     <key>CFBundleShortVersionString</key><string>1.2.5</string>
     <key>CFBundleVersion</key><string>1.2.5</string>
     <key>SUFeedURL</key><string>https://github.com/thedavidweng/apple-say/releases/latest/download/appcast.xml</string>
-    <key>SUPublicEDKey</key><string>0RaDZQAIJ1//IV4LM/0a0ttlwC9POJQ7b81mqxh0+s8=</string>
+    <key>SUPublicEDKey</key><string>ZOYKDdyHdqg2D30Y5nxVlatyYfKLV1cXSXbSdDnjfhg=</string>
     <key>SURequireSignedFeed</key><true/>
     <key>SUEnableAutomaticChecks</key><true/>
     <key>ITSAppUsesNonExemptEncryption</key><false/>
