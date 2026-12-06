@@ -13,6 +13,10 @@
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>1.2.5</string>
     <key>CFBundleVersion</key><string>1.2.5</string>
+    <key>SUFeedURL</key><string>https://github.com/thedavidweng/apple-say/releases/latest/download/appcast.xml</string>
+    <key>SUPublicEDKey</key><string>9KJxU/IGsRv1G1B9owKv5mRbOVs5KGhOMf4MFpjwAkk=</string>
+    <key>SURequireSignedFeed</key><true/>
+    <key>SUEnableAutomaticChecks</key><true/>
     <key>ITSAppUsesNonExemptEncryption</key><false/>
     <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>

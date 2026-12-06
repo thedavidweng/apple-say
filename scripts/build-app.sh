@@ -10,6 +10,19 @@ rm -rf "$application"
 mkdir -p "$application/Contents/MacOS" "$application/Contents/Resources"
 cp "$binary_directory/AppleSay" "$application/Contents/MacOS/AppleSay"
 strip -x "$application/Contents/MacOS/AppleSay"
+mkdir -p "$application/Contents/Frameworks"
+ditto "$binary_directory/Sparkle.framework" "$application/Contents/Frameworks/Sparkle.framework"
+# Sparkle's XPC services exist for sandboxed apps only.
+rm -rf "$application/Contents/Frameworks/Sparkle.framework/XPCServices" \
+  "$application/Contents/Frameworks/Sparkle.framework/Versions/B/XPCServices"
+# Removing the XPC services invalidates Sparkle's own signature, so the
+# remaining executables are ad-hoc re-signed innermost first.
+sparkle_framework="$application/Contents/Frameworks/Sparkle.framework"
+for component in "$sparkle_framework/Versions/B/Autoupdate" "$sparkle_framework/Versions/B/Updater.app" "$sparkle_framework"; do
+  if [ -e "$component" ]; then
+    codesign --force --sign - "$component"
+  fi
+done
 cp "$project_root/Resources/Info.plist" "$application/Contents/Info.plist"
 xcrun actool \
     --compile "$application/Contents/Resources" \
