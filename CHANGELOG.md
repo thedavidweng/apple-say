@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.0](https://github.com/thedavidweng/apple-say/compare/v1.2.5...v1.3.0) (2026-12-06)
+
+
+### ✨ Features
+
+* **updates:** update Apple Say in place through Sparkle ([#53](https://github.com/thedavidweng/apple-say/issues/53)) ([8733ff4](https://github.com/thedavidweng/apple-say/commit/8733ff4c79fb5c96a2003caa83fa72643708031c))
+
 ## [1.2.5](https://github.com/thedavidweng/apple-say/compare/v1.2.4...v1.2.5) (2026-11-09)
 
 
