@@ -1,6 +1,9 @@
 import AudioToolbox
 import CoreAudio
 import Foundation
+import os
+
+private let log = Logger(subsystem: "com.thedavidweng.apple-say", category: "PersonalVoiceCapture")
 
 /// Captures only the launched `say` process through public Core Audio APIs.
 /// A speech-service process that macOS does not attribute to `say` is intentionally
@@ -14,10 +17,10 @@ import Foundation
     /// Invoke after launching `say`, before releasing its text through standard input.
     public func start(processID: pid_t, destination: URL) async throws {
         guard #available(macOS 14.2, *) else {
-            throw SpeechError.captureUnavailable("This system does not provide the required process audio capture API.")
+            throw SpeechError.captureUnavailable("It needs macOS 14.2 or later.")
         }
         guard session == nil else {
-            throw SpeechError.captureFailed("A previous process audio tap could not be released. Restart Apple Say before retrying Export.")
+            throw SpeechError.captureFailed("The previous export is still recording. Restart Apple Say, then export again.")
         }
         generation += 1
         let attempt = generation
@@ -25,7 +28,7 @@ import Foundation
             mSelector: kAudioHardwarePropertyTranslatePIDToProcessObject,
             mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
         guard AudioObjectHasProperty(AudioObjectID(kAudioObjectSystemObject), &address) else {
-            throw SpeechError.captureUnavailable("macOS does not expose audio process identification.")
+            throw SpeechError.captureUnavailable("This Mac doesn't let Apple Say record speech audio.")
         }
         // `say` must have registered its audio client before we release any text.
         // Starting playback first and attaching later would silently lose initial speech.
@@ -39,14 +42,16 @@ import Foundation
             let status = AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address,
                                                    UInt32(MemoryLayout<pid_t>.size), &pid, &size, &processObject)
             guard status == noErr else {
-                throw SpeechError.captureUnavailable("macOS could not identify the speech audio process (\(status)).")
+                log.error("Could not translate the say PID to a process object (\(status))")
+                throw SpeechError.captureUnavailable("macOS couldn't find the speech audio to record. Try exporting again.")
             }
             if processObject == kAudioObjectUnknown { try await Task.sleep(for: .milliseconds(20)) }
         }
         try Task.checkCancellation()
         guard generation == attempt else { throw CancellationError() }
         guard processObject != kAudioObjectUnknown else {
-            let message = "macOS did not expose the say audio process before playback. Recording cannot begin without risking missing speech."
+            let message = "macOS didn't make the speech available to record in time, so Apple Say stopped " +
+                "instead of saving a file with missing words. Try exporting again."
             throw SpeechError.captureUnavailable(message)
         }
         let tap = ProcessAudioTap()
@@ -56,7 +61,7 @@ import Foundation
         } catch {
             guard tap.cancel() else {
                 session = tap
-                let message = "Core Audio setup failed and its process tap could not be fully released. Restart Apple Say before retrying Export."
+                let message = "Recording couldn't start and wasn't fully stopped. Restart Apple Say, then export again."
                 throw SpeechError.captureFailed(message)
             }
             throw error
@@ -64,7 +69,7 @@ import Foundation
     }
 
     public func finish() throws {
-        guard let session else { throw SpeechError.captureFailed("No audio capture is active.") }
+        guard let session else { throw SpeechError.captureFailed("Recording had already stopped.") }
         try session.finish()
         self.session = nil
     }
@@ -106,7 +111,7 @@ private final class ProcessAudioTap: @unchecked Sendable {
               format.mFormatFlags & kAudioFormatFlagIsFloat != 0,
               format.mBitsPerChannel == 32, format.mBytesPerFrame > 0,
               format.mSampleRate > 0 else {
-            throw SpeechError.captureUnavailable("The process tap did not expose supported 32-bit floating-point PCM.")
+            throw SpeechError.captureUnavailable("macOS provided the speech audio in a format Apple Say can't record.")
         }
         bytesPerFrame = format.mBytesPerFrame
         // A tap may expose planar PCM; the CAF stores interleaved PCM while the
@@ -136,10 +141,8 @@ private final class ProcessAudioTap: @unchecked Sendable {
         try require(AudioDeviceCreateIOProcIDWithBlock(&ioProc, deviceID, queue) { [self] _, input, _, _, _ in
             record(input)
         }, "attach the PCM recorder")
-        try require(
-            AudioDeviceStart(deviceID, ioProc),
-            "start audio capture; allow Apple Say in System Settings → Privacy & Security → Screen & System Audio Recording"
-        )
+        try require(AudioDeviceStart(deviceID, ioProc), "start audio capture",
+                    message: "Allow Apple Say in System Settings → Privacy & Security → Screen & System Audio Recording, then export again.")
         isRunning = true
     }
 
@@ -167,12 +170,13 @@ private final class ProcessAudioTap: @unchecked Sendable {
         let closeStatus = close()
         guard writeStatus == noErr, closeStatus == noErr else {
             removePartialFile()
-            throw SpeechError.captureFailed("macOS could not finish writing captured PCM (\(writeStatus == noErr ? closeStatus : writeStatus)).")
+            log.error("Could not finish writing captured PCM (write \(self.writeStatus), close \(closeStatus))")
+            throw SpeechError.captureFailed("macOS couldn't finish saving the recorded speech. Try exporting again.")
         }
         guard framesWritten > 0, hasSignal else {
             removePartialFile()
-            let message = "The selected speech process produced no capturable audio. Check Apple Say’s system audio recording permission. " +
-                "macOS may isolate Personal Voice playback from this process."
+            let message = "No speech was recorded. Check that Apple Say is allowed in System Settings → Privacy & Security → " +
+                "Screen & System Audio Recording. macOS may also keep Personal Voice audio from being recorded."
             throw SpeechError.captureUnavailable(message)
         }
     }
@@ -224,9 +228,11 @@ private final class ProcessAudioTap: @unchecked Sendable {
         if let destination { try? FileManager.default.removeItem(at: destination) }
     }
 
-    private func require(_ status: OSStatus, _ operation: String) throws {
+    private func require(_ status: OSStatus, _ operation: String,
+                         message: String = "Apple Say couldn't set up recording. Restart Apple Say, then export again.") throws {
         guard status == noErr else {
-            throw SpeechError.captureUnavailable("Could not \(operation) (\(status)).")
+            log.error("Could not \(operation, privacy: .public) (\(status))")
+            throw SpeechError.captureUnavailable(message)
         }
     }
 }
