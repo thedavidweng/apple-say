@@ -173,8 +173,7 @@ struct SpeechInspector: View {
                 .foregroundStyle(.secondary)
             Button(strings.text("Personal Voice Settings…", "个人声音设置…")) { VoiceManagement.open(.personalVoice) }
         case .playbackOnly:
-            Text(strings.text("✓ Playback available", "✓ 可以播放"))
-            Text(strings.text("— File export is unavailable on this macOS version", "— 此 macOS 版本无法导出文件"))
+            Text(strings.text("Playback is available. File export isn't available on this Mac.", "可以播放。此 Mac 无法导出文件。"))
                 .foregroundStyle(.secondary)
             Button(strings.text("Personal Voice Settings…", "个人声音设置…")) { VoiceManagement.open(.personalVoice) }
         case .nativeExport, .compatibilityExport:
