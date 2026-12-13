@@ -20,9 +20,11 @@ expect_failure 'tracked regular root AGENTS.md'
 git -C "$fixture" add -f AGENTS.md
 printf '.scratch/\n' > "$fixture/.gitignore"
 
-for path in '.scratch/audit.md' 'nested/.scratch/audit.md' 'nested dir/AGENTS.md' \
-  'AGENTS.override.md' 'CLAUDE.md' 'nested/GEMINI.md' '.cursorrules' \
-  'nested/.windsurfrules' 'nested/.cursor/rules/example.mdc' '.clinerules/example.md'; do
+for path in '.scratch/audit.md' 'nested/.scratch/audit.md' '.Scratch/audit.md' \
+  'nested dir/AGENTS.md' 'Sources/agents.md' 'AGENTS.override.md' 'CLAUDE.md' \
+  'CLAUDE.local.md' 'nested/GEMINI.md' '.cursorrules' 'nested/.windsurfrules' \
+  'nested/.cursor/rules/example.mdc' '.clinerules/example.md' '.claude/rules' \
+  '.claude/rules/testing.md' '.claude/rules/deep/testing.md' 'nested/.claude/rules/example.md'; do
   mkdir -p "$fixture/$(dirname "$path")"
   printf 'fixture\n' > "$fixture/$path"
   bash "$check" "$fixture"
@@ -34,4 +36,4 @@ done
 blob=$(printf 'reference.md' | git -C "$fixture" hash-object -w --stdin)
 git -C "$fixture" update-index --cacheinfo "120000,$blob,AGENTS.md"
 expect_failure 'tracked regular root AGENTS.md'
-printf 'Agent entrypoint: 12 rejection cases passed; untracked files are ignored.\n'
+printf 'Agent entrypoint: 19 rejection cases passed; untracked files are ignored.\n'
