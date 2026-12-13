@@ -15,11 +15,12 @@ if [[ ! "$entry" =~ $regular_entry || ! -f "$root/AGENTS.md" || -L "$root/AGENTS
 fi
 
 while IFS= read -r -d '' path; do
+  shopt -u nocasematch
   if [[ "$path" == AGENTS.md ]]; then
     continue
   fi
-  path_lower=${path,,}
-  case "$path_lower" in
+  shopt -s nocasematch
+  case "$path" in
     .scratch|.scratch/*|*/.scratch|*/.scratch/*)
       printf 'FAIL: local scratch must not be tracked: %s\n' "$path" >&2
       failed=1
@@ -29,8 +30,8 @@ while IFS= read -r -d '' path; do
       failed=1
       continue ;;
   esac
-  case "${path_lower##*/}" in
-    agents.md|agents.override.md|claude.md|claude.local.md|gemini.md|.cursorrules|.windsurfrules|.clinerules)
+  case "${path##*/}" in
+    AGENTS.md|AGENTS.override.md|CLAUDE.md|CLAUDE.local.md|GEMINI.md|.cursorrules|.windsurfrules|.clinerules)
       printf 'FAIL: competing agent instructions: %s\n' "$path" >&2
       failed=1 ;;
   esac
