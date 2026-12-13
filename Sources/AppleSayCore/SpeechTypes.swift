@@ -213,7 +213,7 @@ public enum SpeechError: LocalizedError, Equatable {
     public var errorDescription: String? {
         switch self {
         case .invalidSettings(let message), .processFailed(let message): return message
-        case .nativeOutputUnavailable(let message): return "Personal Voice native output is unavailable: \(message)"
+        case .nativeOutputUnavailable(let message): return "Personal Voice can't save directly to a file: \(message)"
         case .captureUnavailable(let message): return "Personal Voice Export is unavailable: \(message)"
         case .captureFailed(let message): return "Personal Voice audio capture failed: \(message)"
         case .emptyAudio: return "The system did not produce any audio."

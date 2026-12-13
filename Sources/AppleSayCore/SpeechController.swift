@@ -180,7 +180,7 @@ public struct AudioPlacement: Equatable, Sendable {
             return false
         } catch SpeechError.nativeOutputUnavailable {
             guard request.settings.voice?.isPersonal == true, let destination = request.destination else {
-                throw SpeechError.processFailed("The native speech output path is unavailable.")
+                throw SpeechError.processFailed("Personal Voice can't play on this Mac right now.")
             }
             let capture = scratch.appendingPathComponent(UUID().uuidString + ".caf")
             let captureRequest = SpeechRequest(text: request.text, settings: request.settings, destination: capture,

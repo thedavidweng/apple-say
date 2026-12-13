@@ -1,6 +1,7 @@
 import AVFAudio
 import AudioToolbox
 import Foundation
+import os
 
 /// Streams PCM in bounded blocks: long intentional gaps never allocate a timeline-sized buffer.
 enum AudioFiles {
@@ -41,7 +42,7 @@ enum AudioFiles {
             let relevantFlags = AudioFormatFlags(kAudioFormatFlagIsFloat | kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsBigEndian)
             guard actual.mBitsPerChannel == expected.mBitsPerChannel,
                   actual.mFormatFlags & relevantFlags == expected.mFormatFlags & relevantFlags else {
-                throw SpeechError.processFailed("The exported PCM representation does not match the selected setting.")
+                throw SpeechError.processFailed("The exported audio sample format does not match the selected setting.")
             }
         }
     }
@@ -200,6 +201,9 @@ enum AudioFiles {
     }
 
     private static func check(_ status: OSStatus) throws {
-        guard status == noErr else { throw SpeechError.processFailed("The system audio converter failed (\(status)).") }
+        guard status == noErr else {
+            Logger(subsystem: "com.thedavidweng.apple-say", category: "AudioFiles").error("Audio converter failed (\(status))")
+            throw SpeechError.processFailed("macOS couldn't convert the audio. Try another format.")
+        }
     }
 }
