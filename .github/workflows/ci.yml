@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   test:
-    name: Swift lint and tests
+    name: Lint, Test and Build
     runs-on: macos-latest
     timeout-minutes: 15
 
@@ -32,6 +32,8 @@ jobs:
           bash scripts/check-agent-entrypoint.sh
           bash scripts/test-agent-entrypoint.sh
 
+      # Keep the release build on this worker so SwiftPM reuses its
+      # prepared dependencies; only independent read-only checks overlap.
       - parallel:
           - name: Run SwiftLint (Strict Mode)
             run: |
@@ -41,31 +43,8 @@ jobs:
           - name: Run test suite (Zero Warnings)
             run: swift test -Xswiftc -warnings-as-errors
 
-      - name: Test release signing gate
-        run: python3 scripts/test-notarization.py
+          - name: Test release signing gate
+            run: python3 scripts/test-notarization.py
 
-  bundle:
-    name: Release configuration and app bundle
-    runs-on: macos-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       - name: Build application bundle
         run: ./scripts/build-app.sh
-
-  gate:
-    name: Lint, Test and Build
-    if: ${{ !cancelled() }}
-    needs: [test, bundle]
-    runs-on: ubuntu-slim
-    timeout-minutes: 5
-    steps:
-      - name: Require tests and the bundle
-        env:
-          TEST: ${{ needs.test.result }}
-          BUNDLE: ${{ needs.bundle.result }}
-        run: |
-          printf 'Tests: %s\nBundle: %s\n' "$TEST" "$BUNDLE"
-          test "$TEST" = success && test "$BUNDLE" = success
