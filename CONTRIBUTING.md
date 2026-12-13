@@ -8,18 +8,7 @@
 
 ## 🛠️ Pre-Commit Verification
 
-Before committing and opening a Pull Request, all three checks must pass locally:
-
-```bash
-# 1. Lint (0 errors, 0 warnings, max 160 chars/line)
-swiftlint lint --strict
-
-# 2. Tests (Swift 6 strict concurrency, warnings as errors)
-swift test -Xswiftc -warnings-as-errors
-
-# 3. App bundle build & signing (requires Xcode 26+ for actool)
-./scripts/build-app.sh
-```
+Before opening a PR, run `mise run gate`. Building the local app bundle requires Xcode 26+ for `actool`.
 
 ---
 
