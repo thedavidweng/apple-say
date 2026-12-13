@@ -27,7 +27,9 @@ zizmor --no-online-audits .github/workflows
 
 [tasks.conventions]
 run = '''
-for f in CLAUDE.md GEMINI.md .cursorrules .windsurfrules .clinerules CONTEXT.md .mise.toml; do
+bash scripts/check-agent-entrypoint.sh
+bash scripts/test-agent-entrypoint.sh
+for f in CONTEXT.md .mise.toml; do
   if [ -e "$f" ]; then echo "forbidden/legacy file: $f"; exit 1; fi
 done
 # Cap comment density at 5%, or at the existing ratio where it already exceeds 5%.

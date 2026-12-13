@@ -27,6 +27,11 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Verify agent entrypoint and local-only scratch
+        run: |
+          bash scripts/check-agent-entrypoint.sh
+          bash scripts/test-agent-entrypoint.sh
+
       - name: Install SwiftLint
         run: HOMEBREW_NO_AUTO_UPDATE=1 brew install swiftlint
 
