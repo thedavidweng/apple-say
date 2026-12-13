@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.1](https://github.com/thedavidweng/apple-say/compare/v1.3.0...v1.3.1) (2026-12-13)
+
+
+### 🐛 Bug Fixes
+
+* **ui:** show plain export errors instead of Core Audio details ([#58](https://github.com/thedavidweng/apple-say/issues/58)) ([6f358e1](https://github.com/thedavidweng/apple-say/commit/6f358e155e5c9aae3c2e0b6ae4368b8ea41d28b3))
+
 ## [1.3.0](https://github.com/thedavidweng/apple-say/compare/v1.2.5...v1.3.0) (2026-12-06)
 
 
