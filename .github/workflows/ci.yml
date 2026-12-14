@@ -32,20 +32,19 @@ jobs:
           bash scripts/check-agent-entrypoint.sh
           bash scripts/test-agent-entrypoint.sh
 
-      - name: Install SwiftLint
-        run: HOMEBREW_NO_AUTO_UPDATE=1 brew install swiftlint
-
-      # SwiftLint only reads sources. The bundle build stays after the
-      # test so it reuses .build instead of compiling twice.
+      # Keep the release build on this worker so SwiftPM reuses its
+      # prepared dependencies; only independent read-only checks overlap.
       - parallel:
           - name: Run SwiftLint (Strict Mode)
-            run: swiftlint lint --strict
+            run: |
+              HOMEBREW_NO_AUTO_UPDATE=1 brew install swiftlint
+              swiftlint lint --strict
 
           - name: Run test suite (Zero Warnings)
             run: swift test -Xswiftc -warnings-as-errors
 
-      - name: Test release signing gate
-        run: python3 scripts/test-notarization.py
+          - name: Test release signing gate
+            run: python3 scripts/test-notarization.py
 
       - name: Build application bundle
         run: ./scripts/build-app.sh
