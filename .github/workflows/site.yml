@@ -8,11 +8,10 @@ on:
       - ".github/workflows/site.yml"
       - "public/screenshot.webp"
       - "Resources/AppIcon.webp"
-  release:
-    types: [published]
+  # Pages only permits main; release events run on the published tag.
+  workflow_call:
   schedule:
-    # Catches releases created by release-please (GITHUB_TOKEN events
-    # do not trigger the release event above).
+    # Also pick up releases published outside Release Please.
     - cron: "17 3 * * *"
   workflow_dispatch:
 
@@ -24,6 +23,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     permissions:
       contents: read
     timeout-minutes: 30
