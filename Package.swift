@@ -9,7 +9,7 @@ let package = Package(
         .executable(name: "AppleSay", targets: ["AppleSay"])
     ],
     dependencies: [
-        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.10.1")
+        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.11.0")
     ],
     targets: [
         .target(name: "AppleSayCore"),
