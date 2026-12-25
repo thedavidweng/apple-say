@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.2](https://github.com/thedavidweng/apple-say/compare/v1.3.1...v1.3.2) (2026-12-25)
+
+
+### 📝 Documentation
+
+* use GLOSSARY-MAP.md for multi-context glossaries ([#66](https://github.com/thedavidweng/apple-say/issues/66)) ([c5f28f8](https://github.com/thedavidweng/apple-say/commit/c5f28f8dfc74614affa63ea98e63c34040bc73b2))
+
 ## [1.3.1](https://github.com/thedavidweng/apple-say/compare/v1.3.0...v1.3.1) (2026-12-13)
 
 
