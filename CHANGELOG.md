@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.3](https://github.com/thedavidweng/apple-say/compare/v1.3.2...v1.3.3) (2026-12-27)
+
+
+### 📝 Documentation
+
+* **agents:** trim always-loaded context and cap its size ([#69](https://github.com/thedavidweng/apple-say/issues/69)) ([4149f2b](https://github.com/thedavidweng/apple-say/commit/4149f2bbc24669453dd22c63a5b53efa2b6f41d6))
+
 ## [1.3.2](https://github.com/thedavidweng/apple-say/compare/v1.3.1...v1.3.2) (2026-12-25)
 
 
