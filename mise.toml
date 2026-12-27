@@ -27,6 +27,7 @@ zizmor --no-online-audits .github/workflows
 
 [tasks.conventions]
 run = '''
+[ "$(wc -c < AGENTS.md)" -le 400 ] || { echo "AGENTS.md exceeds 400 bytes: move or trim content, do not raise the limit"; exit 1; }
 bash scripts/check-agent-entrypoint.sh
 bash scripts/test-agent-entrypoint.sh
 for f in CONTEXT.md .mise.toml; do
