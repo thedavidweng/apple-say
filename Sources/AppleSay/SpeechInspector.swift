@@ -340,8 +340,7 @@ struct VoiceQualityHelpView: View {
             VStack(alignment: .leading, spacing: 12) {
                 qualityRow(
                     name: strings.text("Siri Voice", "Siri 声音"),
-                    badge: strings.text("Most Natural", "最自然"),
-                    badgeColor: VoiceQualityTheme.siri,
+                    color: VoiceQualityTheme.siri,
                     description: strings.text(
                         "Apple's most natural neural voice. In macOS, it cannot be called directly by name, "
                             + "but can be used by choosing “System Voice” when configured in macOS Accessibility settings.",
@@ -354,8 +353,7 @@ struct VoiceQualityHelpView: View {
 
                 qualityRow(
                     name: strings.text("Premium", "高级"),
-                    badge: strings.text("High Fidelity", "高保真"),
-                    badgeColor: VoiceQualityTheme.premium,
+                    color: VoiceQualityTheme.premium,
                     description: strings.text(
                         "High-definition, highly expressive natural voice (~500MB+). Requires downloading in macOS Accessibility settings.",
                         "细节丰富、拟真度与表现力极高的高保真声音（体积通常 500MB 以上）。可在 macOS 辅助功能设置中下载。"
@@ -366,8 +364,7 @@ struct VoiceQualityHelpView: View {
 
                 qualityRow(
                     name: strings.text("Enhanced", "增强"),
-                    badge: strings.text("Natural", "自然"),
-                    badgeColor: VoiceQualityTheme.enhanced,
+                    color: VoiceQualityTheme.enhanced,
                     description: strings.text(
                         "Smooth synthesis with natural intonation (~200MB). Requires downloading in macOS Accessibility settings.",
                         "语调平滑自然、发音连贯的增强合成声音（体积约 200MB）。可在 macOS 辅助功能设置中下载。"
@@ -378,8 +375,7 @@ struct VoiceQualityHelpView: View {
 
                 qualityRow(
                     name: strings.text("Compact", "精简"),
-                    badge: strings.text("Standard", "标准"),
-                    badgeColor: VoiceQualityTheme.compact,
+                    color: VoiceQualityTheme.compact,
                     description: strings.text(
                         "Lightweight voice pre-installed with macOS (~15MB). Fast and resource-friendly, but sounds somewhat mechanical.",
                         "macOS 默认预装的轻量级声音（体积约 15MB）。体积小、响应快，但声音偏机械感。"
@@ -390,8 +386,7 @@ struct VoiceQualityHelpView: View {
 
                 qualityRow(
                     name: strings.text("Legacy", "经典"),
-                    badge: strings.text("Compatibility", "兼容"),
-                    badgeColor: VoiceQualityTheme.legacy,
+                    color: VoiceQualityTheme.legacy,
                     description: strings.text(
                         "Classic macOS synthesizer voices retained for historical compatibility.",
                         "早期 Mac 系统保留的经典合成声音，主要用于向后兼容历史系统。"
@@ -402,8 +397,7 @@ struct VoiceQualityHelpView: View {
 
                 qualityRow(
                     name: strings.text("Novelty", "趣味声音"),
-                    badge: strings.text("Special Effects", "特殊音效"),
-                    badgeColor: VoiceQualityTheme.novelty,
+                    color: VoiceQualityTheme.novelty,
                     description: strings.text(
                         "Sound-effect voices (such as Bells, Cellos, Bubbles, Zarvox) for creative or playful scenarios.",
                         "特殊音效与趣味声音（如 Bells、Cellos、Bubbles、Zarvox 等），适合特殊创意或趣味场景。"
@@ -424,21 +418,14 @@ struct VoiceQualityHelpView: View {
         .frame(width: 380, alignment: .leading)
     }
 
-    private func qualityRow(name: String, badge: String, badgeColor: Color, description: String) -> some View {
+    private func qualityRow(name: String, color: Color, description: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
                 Circle()
-                    .fill(badgeColor)
+                    .fill(color)
                     .frame(width: 8, height: 8)
                 Text(name)
                     .font(.subheadline.bold())
-                Spacer()
-                Text(badge)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(.secondary)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 3)
-                    .background(.quaternary, in: Capsule())
             }
             Text(description)
                 .font(.caption)
