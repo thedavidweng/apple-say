@@ -284,7 +284,10 @@ struct DocumentView: View {
                 "此文稿似乎是\(suggestion.sourceName)。"
             ))
             Spacer()
-            if translating { ProgressView().controlSize(.small) }
+            // Always laid out, so the buttons don't move when translation starts.
+            ProgressView().controlSize(.small)
+                .opacity(translating ? 1 : 0)
+                .accessibilityHidden(!translating)
             Button(strings.text(
                 "Translate to \(suggestion.targetName)…",
                 "翻译为\(suggestion.targetName)…"
